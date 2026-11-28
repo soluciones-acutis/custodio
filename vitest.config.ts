@@ -6,8 +6,8 @@ export default defineConfig({
     environment: 'node',
     coverage: {
       provider: 'v8',
-      // El documento técnico pide cobertura de 85 % de líneas en el lenguaje (RNF-03).
-      include: ['src/lenguaje/**/*.ts'],
+      // El documento técnico pide cobertura de 85 % de líneas en el lenguaje y el dominio (RNF-03).
+      include: ['src/lenguaje/**/*.ts', 'src/*/dominio/**/*.ts'],
       thresholds: { lines: 85 },
     },
   },
