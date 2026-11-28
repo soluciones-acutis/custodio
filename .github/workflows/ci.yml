@@ -44,4 +44,14 @@ jobs:
 
       - run: npm ci
 
+      # La suite de contrato corre contra Playwright: Chromium va en .navegadores/, en caché.
+      - if: matrix.script == 'test'
+        uses: actions/cache@v4
+        with:
+          path: .navegadores
+          key: navegadores-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+
+      - if: matrix.script == 'test'
+        run: npm run instalar-navegador -- --with-deps
+
       - run: npm run ${{ matrix.script }}

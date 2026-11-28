@@ -59,14 +59,45 @@ export function correr<O extends ParseArgsOptionsConfig>(
   try {
     return comando(parseArgs({ args: [...argumentos], options: opciones, allowPositionals: true }));
   } catch (error) {
-    const mensaje = error instanceof Error ? error.message : String(error);
-    if (error instanceof UsoInvalido || esErrorDeArgumentos(error)) {
-      consola.error(`${mensaje}\n\n${uso}`);
-      return SALIDA.usoInvalido;
-    }
-    consola.error(`Error interno: ${mensaje}`);
-    return SALIDA.falloInterno;
+    return traducirError(error, uso, consola);
   }
+}
+
+/** Como `correr`, para un comando asíncrono como `ejecutar`. */
+export async function correrAsincrono<O extends ParseArgsOptionsConfig>(
+  argumentos: readonly string[],
+  opciones: O,
+  uso: string,
+  consola: Consola,
+  comando: (
+    valores: ReturnType<typeof parseArgs<{ options: O; allowPositionals: true }>>,
+  ) => Promise<number>,
+): Promise<number> {
+  if (argumentos.includes('--help') || argumentos.includes('-h')) {
+    consola.escribir(`${uso}
+`);
+    return SALIDA.sinErrores;
+  }
+  try {
+    return await comando(
+      parseArgs({ args: [...argumentos], options: opciones, allowPositionals: true }),
+    );
+  } catch (error) {
+    return traducirError(error, uso, consola);
+  }
+}
+
+/** Un error de uso sale con 2 y muestra el uso; cualquier otro es interno y sale con 3. */
+function traducirError(error: unknown, uso: string, consola: Consola): number {
+  const mensaje = error instanceof Error ? error.message : String(error);
+  if (error instanceof UsoInvalido || esErrorDeArgumentos(error)) {
+    consola.error(`${mensaje}
+
+${uso}`);
+    return SALIDA.usoInvalido;
+  }
+  consola.error(`Error interno: ${mensaje}`);
+  return SALIDA.falloInterno;
 }
 
 /** Los errores de `parseArgs` (una opción desconocida o sin valor) tienen un código `ERR_PARSE_ARGS_…`. */

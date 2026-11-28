@@ -198,7 +198,7 @@ describe('el proceso real', () => {
 
   it('sin comando, o con uno desconocido, sale con 2; con ayuda, con 0', () => {
     expect(custodio().status).toBe(SALIDA.usoInvalido);
-    expect(custodio('ejecutar').stderr).toContain('Comando desconocido: «ejecutar».');
+    expect(custodio('formatear').stderr).toContain('Comando desconocido: «formatear».');
     expect(custodio('ayuda').status).toBe(SALIDA.sinErrores);
   });
 });

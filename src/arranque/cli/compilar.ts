@@ -5,7 +5,12 @@
  * Los planes van a la salida estándar, para encadenarlos; los diagnósticos, a
  * la salida de errores.
  */
-import { analizar, compilar as compilarPlanes } from '../../lenguaje/index.ts';
+import {
+  analizar,
+  compilar as compilarPlanes,
+  type DeclaracionDeAmbiente,
+  type Plan,
+} from '../../lenguaje/index.ts';
 import { presentarLegible } from './presentar.ts';
 import {
   AYUDA_DEL_PROYECTO,
@@ -33,12 +38,59 @@ basta con uno de sus valores. Cada opción se puede repetir.
 
 Sale con 0 si compiló, 1 si hay errores, 2 si el uso es inválido y 3 si falla algo interno.`;
 
-const SELECCION = {
+export const SELECCION = {
   id: { type: 'string', multiple: true },
   etiqueta: { type: 'string', multiple: true },
   producto: { type: 'string', multiple: true },
   criticidad: { type: 'string', multiple: true },
 } as const;
+
+interface ValoresDelProyecto {
+  readonly vocabularios?: string | undefined;
+  readonly ambiente?: string | undefined;
+  readonly id?: string[] | undefined;
+  readonly etiqueta?: string[] | undefined;
+  readonly producto?: string[] | undefined;
+  readonly criticidad?: string[] | undefined;
+}
+
+/**
+ * Valida el proyecto y compila los planes de las historias seleccionadas. Si
+ * hay errores, los presenta y devuelve el código de salida en vez de planes.
+ * Lo comparten `compilar` y `ejecutar`.
+ */
+export function prepararPlanes(
+  rutas: readonly string[],
+  valores: ValoresDelProyecto,
+  sistema: SistemaDeArchivos,
+  consola: Consola,
+): { readonly planes: Plan[]; readonly ambiente: DeclaracionDeAmbiente | null } | number {
+  const proyecto = leerProyecto(rutas, valores, sistema);
+  const resultado = analizar(proyecto);
+  const errores = resultado.diagnosticos.filter((d) => d.severidad === 'error');
+  if (errores.length > 0) {
+    const fuentes = [
+      ...proyecto.historias,
+      ...proyecto.vocabularios,
+      ...(proyecto.ambiente ? [proyecto.ambiente] : []),
+    ];
+    consola.error(presentarLegible(errores, proyecto.archivos, fuentes, consola.colores).trimEnd());
+    return SALIDA.conErrores;
+  }
+  const advertencias = resultado.diagnosticos.length;
+  if (advertencias > 0) {
+    consola.error(
+      `${String(advertencias)} ${advertencias === 1 ? 'advertencia' : 'advertencias'}: corre custodio validar para verlas.`,
+    );
+  }
+  const planes = compilarPlanes(resultado, {
+    ids: valores.id ?? [],
+    etiquetas: valores.etiqueta ?? [],
+    productos: valores.producto ?? [],
+    criticidades: valores.criticidad ?? [],
+  });
+  return { planes, ambiente: resultado.ambiente };
+}
 
 export function compilar(
   argumentos: readonly string[],
@@ -47,33 +99,10 @@ export function compilar(
 ): number {
   const opciones = { ...OPCIONES_DEL_PROYECTO, ...SELECCION } as const;
   return correr(argumentos, opciones, USO_DE_COMPILAR, consola, ({ values, positionals }) => {
-    const proyecto = leerProyecto(positionals, values, sistema);
-    const resultado = analizar(proyecto);
-    const errores = resultado.diagnosticos.filter((d) => d.severidad === 'error');
-    if (errores.length > 0) {
-      const fuentes = [
-        ...proyecto.historias,
-        ...proyecto.vocabularios,
-        ...(proyecto.ambiente ? [proyecto.ambiente] : []),
-      ];
-      consola.error(
-        presentarLegible(errores, proyecto.archivos, fuentes, consola.colores).trimEnd(),
-      );
-      return SALIDA.conErrores;
-    }
-    const advertencias = resultado.diagnosticos.length;
-    if (advertencias > 0) {
-      consola.error(
-        `${String(advertencias)} ${advertencias === 1 ? 'advertencia' : 'advertencias'}: corre custodio validar para verlas.`,
-      );
-    }
-    const planes = compilarPlanes(resultado, {
-      ids: values.id ?? [],
-      etiquetas: values.etiqueta ?? [],
-      productos: values.producto ?? [],
-      criticidades: values.criticidad ?? [],
-    });
-    consola.escribir(`${JSON.stringify(planes, null, 2)}\n`);
+    const preparados = prepararPlanes(positionals, values, sistema, consola);
+    if (typeof preparados === 'number') return preparados;
+    consola.escribir(`${JSON.stringify(preparados.planes, null, 2)}
+`);
     return SALIDA.sinErrores;
   });
 }

@@ -6,7 +6,14 @@ import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
   {
-    ignores: ['node_modules/', 'coverage/', 'dist/', 'test/**/fixtures/'],
+    ignores: [
+      'node_modules/',
+      '.navegadores/',
+      'evidencias/',
+      'coverage/',
+      'dist/',
+      'test/**/fixtures/',
+    ],
   },
   js.configs.recommended,
   ...tseslint.configs.strictTypeChecked,

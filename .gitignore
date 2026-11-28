@@ -1,3 +1,9 @@
+# Capturas de los fallos de custodio ejecutar
+evidencias/
+
+# Chromium de Playwright, dentro del proyecto (npm run instalar-navegador)
+.navegadores/
+
 # Logs
 logs
 *.log

@@ -80,6 +80,28 @@ Escribe en JSON el plan de ejecución de cada historia (`docs/dsl/plan.schema.js
 expandidas y las variables sin resolver. `--id`, `--etiqueta`, `--producto` y `--criticidad`
 eligen qué historias compilar.
 
+### Ejecutar historias
+
+La primera vez, descarga Chromium dentro del proyecto, en `.navegadores/`:
+
+```bash
+npm run instalar-navegador
+```
+
+Los valores de las variables y los secretos del ambiente salen de las variables de entorno
+con el mismo nombre. Por ejemplo, para HU-SUITE-001:
+
+```bash
+PARROQUIA=… DOMINIO_PRUEBAS=… USUARIO_secretaria=… CLAVE_secretaria=… TOTP_secretaria=…   npm run ejecutar -- historias/HU-SUITE-001.historia.md
+```
+
+Muestra cada paso a medida que termina y un resumen al final. Los secretos y los códigos TOTP
+nunca aparecen: se reemplazan por `••••`. La semilla TOTP va en base32, como la muestran las
+apps de autenticación. Cada fallo deja una captura en `evidencias/`. Con `--plazo` cambia
+cuánto espera cada paso (10 segundos por defecto), con `--con-ventana` se ve el navegador y
+con `--json` sale el resultado completo. `--motor simulado --sitio <archivo.json>` ejecuta
+contra páginas en memoria, sin navegador.
+
 ## Licencia
 
 [Apache License 2.0](LICENSE) © 2026 Soluciones Tecnológicas Acutis SpA.
