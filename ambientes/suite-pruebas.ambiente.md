@@ -7,7 +7,7 @@ desechable: sí
 
 # Ambiente `suite-pruebas`
 
-La declaración del ambiente de pruebas de la Suite Digital Acutis: qué variables y qué secretos existen. Tiene **solo nombres**, nunca valores. Los valores los pone el servidor al ejecutar (SRV-01), y los de los secretos salen de la bóveda. El formato está en la [especificación v0.1](../docs/dsl/especificacion.md#95-el-archivo-de-ambiente), sección 9.5.
+La declaración del ambiente de pruebas de la Suite Digital Acutis: qué variables y qué secretos existen. Tiene **solo nombres**, nunca valores. Los valores salen de las variables de entorno del proceso al ejecutar, con el mismo nombre (`PARROQUIA`, `CLAVE_secretaria`), y los de los secretos pasan por la bóveda. El formato está en la [especificación v0.1](../docs/dsl/especificacion.md#95-el-archivo-de-ambiente), sección 9.5.
 
 Es `desechable`: sus datos se pueden perder sin daño, así que un escenario cuya limpieza no tiene pasos todavía se ejecuta igual (§11.3).
 

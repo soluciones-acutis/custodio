@@ -211,7 +211,7 @@ Se escriben `${NOMBRE}`. Hay tres orígenes (DSL-08):
 
 | Origen | Convención | Ejemplo | Se resuelve |
 |---|---|---|---|
-| **Ambiente** | `MAYÚSCULAS`, declarada en el ambiente | `${PARROQUIA}`, `${DOMINIO_PRUEBAS}`, `${USUARIO_secretaria}` | Al ejecutar, desde la configuración del ambiente (SRV-01). |
+| **Ambiente** | `MAYÚSCULAS`, declarada en el ambiente | `${PARROQUIA}`, `${DOMINIO_PRUEBAS}`, `${USUARIO_secretaria}` | Al ejecutar, desde la variable de entorno del proceso con el mismo nombre. |
 | **Secreto** | declarado como secreto en el ambiente | `${CLAVE_secretaria}`, `${TOTP_secretaria}` | Solo al ejecutar, desde la bóveda (§9.2). |
 | **Captura** | `camelCase` | `${linkInvitacion}` | Al ejecutar, con lo que guardó un `capturar` anterior. |
 | **Prefijo** | `${PREFIJO}` | `${PREFIJO}` | Lo genera el ejecutor (§9.3). No se declara. |
@@ -231,7 +231,7 @@ Se escriben `${NOMBRE}`. Hay tres orígenes (DSL-08):
 
 ### 9.3 `${PREFIJO}`
 
-El ejecutor genera un `${PREFIJO}` **único por escenario y por intento**: corto, con letras, números y guiones (por ejemplo `cus7f3a-`). El ambiente no lo define. Todo dato que crea una prueba lleva el prefijo, para que la limpieza lo encuentre (DSL-10).
+El ejecutor genera un `${PREFIJO}` **único por escenario**: `cus`, cuatro letras o dígitos y un guion (por ejemplo `cus7f3a-`). Si algún día hay reintentos, será único también por intento. El ambiente no lo define. Todo dato que crea una prueba lleva el prefijo, para que la limpieza lo encuentre (DSL-10).
 
 ### 9.4 `un número único`
 
@@ -347,7 +347,7 @@ Se especifica ahora y se implementa en la S5.
 
 ### 11.1 Esperas
 
-Toda acción espera automáticamente a que su objetivo exista y esté listo, hasta un plazo que define el ambiente. No existe una espera por tiempo fijo.
+Toda acción espera automáticamente a que su objetivo exista y esté listo, hasta un plazo: **10 segundos por defecto**, que se cambia con `--plazo` al ejecutar. No existe una espera por tiempo fijo.
 
 ### 11.2 `no veo` necesita un ancla
 
@@ -357,6 +357,7 @@ Toda acción espera automáticamente a que su objetivo exista y esté listo, has
 
 - Corre **al terminar cada escenario**, haya pasado o fallado, y aunque hayan fallado los antecedentes.
 - Es **idempotente**: no falla si no encuentra nada que borrar.
+- **Sigue después de un fallo**: a diferencia del escenario, un paso de limpieza que falla no omite los siguientes, para dejar la menor cantidad de datos sueltos.
 - Sus fallos se informan aparte (`limpieza_fallida`) y no ocultan el resultado del escenario (DSL-10).
 - Todo dato de prueba lleva `${PREFIJO}` (§9.3), así que la limpieza de un escenario suele ser una sola frase nativa del vocabulario, como «elimino todo lo creado con prefijo "${PREFIJO}"»: una operación del puerto de datos de prueba que borra todo lo que lleva el prefijo, en todos los módulos.
 
@@ -377,12 +378,16 @@ El código se calcula desde el secreto en el momento de escribirlo (DSL-09). Si 
 
 Un escenario que usa una frase sin pasos no se ejecuta y se informa como `incompleto`. En CI, una historia crítica `incompleto` cuenta como falla.
 
-`incompleto` es un **resultado**, no un estado de la cola (SRV-04). Son dos cosas distintas:
+`incompleto` es un **resultado**, no un estado de la cola (SRV-04). El resultado de cada escenario tiene **dos campos**, porque la limpieza no oculta lo que pasó en el escenario (DSL-10):
 
-| | Qué dice | Valores |
-|---|---|---|
-| Estado de la cola | En qué va el trabajo. | `pendiente`, `en_curso`, `terminada` |
-| Resultado del escenario y de la ejecución | Qué pasó. | `aprobada`, `fallida`, `incompleto`, `limpieza_fallida`, `limpieza_pendiente` |
+| Campo | Valores |
+|---|---|
+| Escenario | `aprobada`, `fallida` o `incompleto` |
+| Limpieza | `limpia`, `limpieza_fallida`, `limpieza_pendiente` o `no_ejecutada` |
+
+`no_ejecutada` quiere decir que el escenario no llegó a abrir el navegador (está `incompleto`, o el motor no pudo abrir la sesión), así que no hubo nada que limpiar ni se comprobó nada.
+
+El estado de la cola (`pendiente`, `en_curso`, `terminada`) es otra cosa: dice en qué va el trabajo, no qué pasó.
 
 ## 12. AST
 
