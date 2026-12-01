@@ -372,7 +372,7 @@ Así una historia cuyos escenarios tienen todos sus pasos se puede ejecutar ante
 
 ### 11.4 Segundo factor (TOTP)
 
-El código se calcula desde el secreto en el momento de escribirlo (DSL-09). Si quedan menos de 5 segundos de la ventana (configurable en el ambiente), o si ese código ya se usó con el mismo secreto, el generador espera a la ventana siguiente: a lo más 30 segundos, con el puerto `Reloj`.
+El código se calcula desde el secreto en el momento de escribirlo (DSL-09), según el RFC 6238: HMAC-SHA1, ventanas de 30 segundos y 6 dígitos. El secreto es la semilla **en base32**, como la muestran las apps de autenticación. Si quedan menos de 5 segundos de la ventana (configurable en el ambiente), o si ese código ya se usó con el mismo secreto, el generador espera a la ventana siguiente: a lo más 30 segundos, con el puerto `Reloj`.
 
 ### 11.5 Escenario `incompleto`
 
