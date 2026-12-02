@@ -1,0 +1,23 @@
+# Regresión de la Suite: ejecuta las historias de este repositorio contra el ambiente de pruebas,
+# de lunes a viernes y a mano (diseño de «Informes y CI», §3).
+#
+# Corre solo si el repositorio tiene la variable DOMINIO_PRUEBAS: así no falla todos los días
+# mientras no estén configurados el ambiente y sus secretos.
+name: Regresión de la Suite
+
+on:
+  schedule:
+    # 10:00 UTC: las 7:00 en Chile en horario de verano y las 6:00 en invierno.
+    - cron: '0 10 * * 1-5'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  suite:
+    if: vars.DOMINIO_PRUEBAS != ''
+    uses: ./.github/workflows/custodio.yml
+    with:
+      version-de-custodio: ${{ github.sha }}
+    secrets: inherit

@@ -6,6 +6,10 @@
  * Un nombre declarado en `## Secretos` pasa por la bóveda y queda marcado como
  * secreto, para que se redacte. Uno de `## Variables` sale de la variable de
  * entorno con el mismo nombre. Uno que no está declarado no se resuelve.
+ *
+ * Si el nombre exacto no está, se busca en mayúsculas: GitHub guarda los
+ * secretos así (`CLAVE_SECRETARIA`), y el ambiente declara `CLAVE_secretaria`
+ * (diseño de «Informes y CI», §3).
  */
 import type { BovedaDeSecretos } from '../../ambientes/index.ts';
 import type { FuenteDeValores } from '../../ejecuciones/index.ts';
@@ -19,12 +23,15 @@ export function fuenteDeValores(
   return {
     resolver: async (nombre) => {
       if (declarado(nombre, ambiente.secretos)) {
-        const valor = await boveda.resolver(nombre);
+        const valor =
+          (await boveda.resolver(nombre)) ?? (await boveda.resolver(nombre.toUpperCase()));
         return valor === null ? null : { valor, secreto: true };
       }
       if (declarado(nombre, ambiente.variables)) {
-        const valor = entorno[nombre];
-        return valor === undefined || valor === '' ? null : { valor, secreto: false };
+        const valor = [entorno[nombre], entorno[nombre.toUpperCase()]].find(
+          (v) => v !== undefined && v !== '',
+        );
+        return valor === undefined ? null : { valor, secreto: false };
       }
       return null;
     },

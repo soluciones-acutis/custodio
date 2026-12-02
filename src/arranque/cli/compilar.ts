@@ -64,7 +64,14 @@ export function prepararPlanes(
   valores: ValoresDelProyecto,
   sistema: SistemaDeArchivos,
   consola: Consola,
-): { readonly planes: Plan[]; readonly ambiente: DeclaracionDeAmbiente | null } | number {
+):
+  | {
+      readonly planes: Plan[];
+      readonly ambiente: DeclaracionDeAmbiente | null;
+      /** La narrativa de cada historia, por su id, para los informes. */
+      readonly narrativas: Readonly<Record<string, { como: string; quiero: string; para: string }>>;
+    }
+  | number {
   const proyecto = leerProyecto(rutas, valores, sistema);
   const resultado = analizar(proyecto);
   const errores = resultado.diagnosticos.filter((d) => d.severidad === 'error');
@@ -89,7 +96,15 @@ export function prepararPlanes(
     productos: valores.producto ?? [],
     criticidades: valores.criticidad ?? [],
   });
-  return { planes, ambiente: resultado.ambiente };
+  const narrativas = Object.fromEntries(
+    resultado.historias.flatMap((archivo) =>
+      archivo.historias.map((h) => [
+        h.id,
+        { como: h.narrativa.como, quiero: h.narrativa.quiero, para: h.narrativa.para },
+      ]),
+    ),
+  );
+  return { planes, ambiente: resultado.ambiente, narrativas };
 }
 
 export function compilar(

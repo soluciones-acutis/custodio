@@ -28,7 +28,7 @@ Necesitamos una arquitectura que resuelva dos cosas distintas:
 | Qué puertos faltan. Los resultados por paso (SRV-06), los ambientes (SRV-01) y los tokens de API (SRV-11) se tienen que guardar en algún lado, y la sección 8.1 no tiene puerto para eso. | S6, con el modelo de datos. |
 | Si la cola y el registro de resultados son un solo puerto o dos. Comparten base y transacción (ADR-001), pero son responsabilidades distintas. | S6. |
 | Si `ambientes` necesita las tres capas o queda como un módulo chico. | S6, cuando tenga código. |
-| Cómo se guardan y publican los informes: si basta con devolver el texto o se guardan como evidencia. | S7, con el formato de informes. |
+| Cómo se guardan y publican los informes: si basta con devolver el texto o se guardan como evidencia. | **Decidido** en «Informes y CI»: `informes` devuelve el texto y la CLI lo escribe. |
 | Si la inyección de dependencias a mano en `arranque/` sigue siendo cómoda cuando haya tres entradas y siete o más puertos. | Se revisa en la S6. |
 
 Este ADR decide la **forma** de la arquitectura. Lo que está en la tabla se completa en el ADR o en el diseño de la semana que corresponda, sin cambiar las reglas de aquí.
@@ -74,7 +74,7 @@ Cada módulo tiene una estructura según lo que hace:
 
 No ejecuta nada, no guarda nada y no decide nada sobre el resultado. Recibe los resultados ya calculados y devuelve texto. Por eso es **plano, como `lenguaje`**: funciones del tipo `resultado → texto`, sin puertos propios. Los datos los obtiene por la API pública de `ejecuciones` (y de `historias` para la narrativa), nunca de sus capas internas (regla 4). Quien lo usa decide qué hacer con el texto: la CLI lo escribe en un archivo, la API lo devuelve en la respuesta.
 
-**Lo que no sabemos de `informes`:** si el HTML necesitará una librería de plantillas (que entraría por `LIBRERIAS_PURAS`) y si los informes se guardan como evidencia. Se decide en la S7. Hoy `informes` no tiene una regla propia en `dependency-cruiser`, porque no hay código. Si se confirma que es puro, la regla se agrega cuando llegue su primer código.
+**`informes` quedó puro** ([diseño de «Informes y CI»](../diseno/informes-y-ci.md), §1). El HTML no necesita una librería de plantillas: son plantillas de texto con escape. Los informes no se guardan como evidencia: `informes` devuelve el texto y la CLI lo escribe en la carpeta de `--informes`. Su regla, `informes-sin-es`, llegó con su primer código: no importa librerías externas ni módulos de Node, y de los demás módulos solo usa `compartido` y la API pública de `ejecuciones`.
 
 ### Las reglas
 

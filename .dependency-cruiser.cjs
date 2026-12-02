@@ -156,6 +156,18 @@ module.exports = {
       to: { path: DENTRO_DE_SRC, pathNot: '^src/(lenguaje|compartido)/' },
     },
 
+    // Informes puros (ADR-002, diseño de «Informes y CI», §1)
+    {
+      name: 'informes-sin-es',
+      comment:
+        'informes/ son funciones puras resultado → texto: no importa librerías externas ni ' +
+        'módulos de Node, y de los demás módulos solo usa compartido y la API pública de ' +
+        'ejecuciones. Quien lo usa decide qué hacer con el texto.',
+      severity: 'error',
+      from: { path: '^src/informes/' },
+      to: soloPuedeImportar('^src/(informes/|compartido/index\\.ts$|ejecuciones/index\\.ts$)'),
+    },
+
     // Dominios aislados (ADR-002)
     {
       name: 'r7-dominios-aislados',

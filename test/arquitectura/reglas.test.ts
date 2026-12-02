@@ -53,6 +53,10 @@ const ARQUITECTURA_LIMPIA: Archivos = {
     import type { Historia } from '../../dominio/historia.ts';
     export const nueva = (): Historia => ({ id: randomUUID() });`,
   'src/historias/index.ts': `export { registrar } from './aplicacion/registrar-historia.ts';`,
+  'src/informes/index.ts': `
+    import type { Id } from '../compartido/index.ts';
+    import { ejecutarPlan } from '../ejecuciones/index.ts';
+    export const informe = (id: Id): string => id + String(ejecutarPlan);`,
   'src/arranque/cli/principal.ts': `
     import { ejecutarPlan } from '../../ejecuciones/index.ts';
     import { motorSimulado } from '../../ejecuciones/infraestructura/motores/simulado/motor-simulado.ts';
@@ -152,6 +156,17 @@ const VIOLACIONES: Caso[] = [
     descripcion: 'el lenguaje conoce el módulo de ejecuciones',
     archivos: { 'src/lenguaje/malo.ts': `import '../ejecuciones/index.ts';` },
     reglasEsperadas: ['r6-lenguaje-independiente'],
+  },
+  // Informes puros (ADR-002)
+  {
+    descripcion: 'los informes escriben archivos',
+    archivos: { 'src/informes/malo.ts': `import { writeFileSync } from 'node:fs';` },
+    reglasEsperadas: ['informes-sin-es'],
+  },
+  {
+    descripcion: 'los informes usan el lenguaje',
+    archivos: { 'src/informes/malo.ts': `import '../lenguaje/index.ts';` },
+    reglasEsperadas: ['informes-sin-es'],
   },
   // Regla 7: dominios aislados (ADR-002)
   {

@@ -8,7 +8,8 @@
 // Primero: Playwright tiene que encontrar sus navegadores en .navegadores/.
 import '../navegadores.ts';
 import { randomUUID } from 'node:crypto';
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { dirname } from 'node:path';
 import { EvidenciasEnDisco } from '../../ejecuciones/infraestructura/evidencias-en-disco.ts';
 import { MotorPlaywright } from '../../ejecuciones/infraestructura/motores/playwright/motor-playwright.ts';
 import { MotorSimulado } from '../../ejecuciones/infraestructura/motores/simulado/motor-simulado.ts';
@@ -64,6 +65,13 @@ const servicios: ServiciosDeEjecucion = {
     return { motor, cerrar: () => motor.cerrar() };
   },
   evidencias: (carpeta) => new EvidenciasEnDisco(carpeta),
+  disco: {
+    escribir: (ruta, texto) => {
+      mkdirSync(dirname(ruta), { recursive: true });
+      writeFileSync(ruta, texto);
+    },
+    leerBytes: (ruta) => (existsSync(ruta) ? readFileSync(ruta) : null),
+  },
 };
 
 const [comando, ...argumentos] = process.argv.slice(2);

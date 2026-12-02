@@ -1,0 +1,102 @@
+# Workflow reutilizable de Custodio (SRV-13): ejecuta historias con Playwright y publica los informes.
+# Lo puede llamar cualquier repositorio con historias, vocabularios y un ambiente:
+#
+#   jobs:
+#     historias:
+#       uses: soluciones-acutis/custodio/.github/workflows/custodio.yml@main
+#       secrets: inherit
+#
+# Los valores del ambiente salen de las variables y los secretos del repositorio que llama. GitHub
+# los guarda en mayúsculas (CLAVE_SECRETARIA) y Custodio los encuentra igual (especificación §9.1).
+name: Custodio
+
+on:
+  workflow_call:
+    inputs:
+      rutas:
+        description: Las historias que se ejecutan (archivos o carpetas).
+        type: string
+        default: historias/
+      argumentos:
+        description: Más opciones de custodio ejecutar, como la selección o --plazo.
+        type: string
+        default: ''
+      version-de-custodio:
+        description: La rama, etiqueta o commit de Custodio que se usa.
+        type: string
+        default: main
+
+permissions:
+  contents: read
+
+jobs:
+  ejecutar:
+    name: Historias
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Las historias
+        uses: actions/checkout@v5
+        with:
+          path: proyecto
+
+      - name: Custodio
+        uses: actions/checkout@v5
+        with:
+          repository: soluciones-acutis/custodio
+          ref: ${{ inputs.version-de-custodio }}
+          path: custodio
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: custodio/.nvmrc
+          cache: npm
+          cache-dependency-path: custodio/package-lock.json
+
+      - run: npm ci
+        working-directory: custodio
+
+      - uses: actions/cache@v4
+        with:
+          path: custodio/.navegadores
+          key: navegadores-${{ runner.os }}-${{ hashFiles('custodio/package-lock.json') }}
+
+      - run: npm run instalar-navegador -- --with-deps
+        working-directory: custodio
+
+      # Cada variable y cada secreto del repositorio pasa al entorno, salvo el token de GitHub.
+      # Los secretos siguen enmascarados en el registro: Actions los conoce como secretos.
+      - name: Valores del ambiente
+        env:
+          VARIABLES: ${{ toJSON(vars) }}
+          SECRETOS: ${{ toJSON(secrets) }}
+        run: |
+          for valores in "$VARIABLES" "$SECRETOS"; do
+            echo "$valores" | jq -r 'to_entries[]
+              | select((.key | ascii_downcase) != "github_token")
+              | "\(.key)<<CUSTODIO_FIN\n\(.value)\nCUSTODIO_FIN"' >> "$GITHUB_ENV"
+          done
+
+      - name: Ejecutar
+        working-directory: proyecto
+        env:
+          RUTAS: ${{ inputs.rutas }}
+          ARGUMENTOS: ${{ inputs.argumentos }}
+        # Sin comillas a propósito: cada ruta y cada opción es un argumento.
+        run: node ../custodio/src/arranque/cli/custodio.ts ejecutar $RUTAS $ARGUMENTOS --informes informes --evidencias evidencias
+
+      - name: Resumen
+        if: always()
+        working-directory: proyecto
+        run: if [ -f informes/resumen.md ]; then cat informes/resumen.md >> "$GITHUB_STEP_SUMMARY"; fi
+
+      - name: Informes y capturas
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: informes-de-custodio
+          path: |
+            proyecto/informes/
+            proyecto/evidencias/
+          if-no-files-found: ignore
+          retention-days: 30
