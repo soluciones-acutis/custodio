@@ -113,6 +113,54 @@ describe('custodio ejecutar --informes', () => {
   });
 });
 
+describe('custodio ejecutar --repeticiones (RNF-04)', () => {
+  const VERDE = proyecto(`${ENTRAR}- ENTONCES veo el texto "Tus módulos"`);
+
+  it('una línea por corrida, la tabla de estabilidad y sale con 0 si todas aprobaron', async () => {
+    const r = await correr([...SIMULADO, '--repeticiones', '3', '--informes', 'informes'], VERDE);
+    expect(r.codigo).toBe(SALIDA.sinErrores);
+    expect(r.salida).toContain('Corrida 1 de 3: 1 aprobados, 0 fallidos, 0 incompletos');
+    expect(r.salida).toContain('Corrida 3 de 3');
+    expect(r.salida).toContain('Estabilidad: 3 de 3 corridas aprobadas.');
+    expect(r.salida).toContain('HU-X-001 · e: aprobó 3, falló 0, incompleto 0');
+    // Sin el avance de cada paso: con veinte corridas no se leería.
+    expect(r.salida).not.toContain('navegar');
+    expect(r.escritos.get('informes/resumen.md')).toContain(
+      '### Estabilidad: 3 de 3 corridas aprobadas',
+    );
+  });
+
+  it('si una corrida falla sale con 1, y los informes son de esa corrida', async () => {
+    const r = await correr(
+      [...SIMULADO, '--plazo', '1', '--repeticiones', '2', '--informes', 'informes'],
+      proyecto(`${ENTRAR}- ENTONCES veo el texto "Bienvenida"`),
+    );
+    expect(r.codigo).toBe(SALIDA.conErrores);
+    expect(r.salida).toContain('Estabilidad: 0 de 2 corridas aprobadas.');
+    expect(r.escritos.get('informes/junit.xml')).toContain('<failure type="fallida"');
+  });
+
+  it('con --json escribe todas las corridas', async () => {
+    const r = await correr([...SIMULADO, '--repeticiones', '2', '--json'], VERDE);
+    const { corridas } = JSON.parse(r.salida) as { corridas: ResultadoDeEjecucion[] };
+    expect(corridas).toHaveLength(2);
+    // Cada corrida es una ejecución completa, con su propio id.
+    expect(corridas[0]?.id).not.toBe(corridas[1]?.id);
+  });
+
+  it('sin --repeticiones, la salida de siempre', async () => {
+    const r = await correr(SIMULADO, VERDE);
+    expect(r.salida).not.toContain('Corrida');
+    expect(r.salida).not.toContain('Estabilidad');
+  });
+
+  it.each(['0', '101', '2.5', 'veinte'])('--repeticiones %s es uso inválido', async (n) => {
+    const r = await correr([...SIMULADO, '--repeticiones', n], VERDE);
+    expect(r.codigo).toBe(SALIDA.usoInvalido);
+    expect(r.errores).toContain('--repeticiones es un número entero de 1 a 100');
+  });
+});
+
 describe('los valores en mayúsculas, como los guarda GitHub', () => {
   it('si no está el nombre exacto, lo busca en mayúsculas, también un secreto', async () => {
     const r = await correr(SIMULADO, proyecto(`${ENTRAR}- ENTONCES veo el texto "Tus módulos"`), {

@@ -201,4 +201,10 @@ describe('el proceso real', () => {
     expect(custodio('formatear').stderr).toContain('Comando desconocido: «formatear».');
     expect(custodio('ayuda').status).toBe(SALIDA.sinErrores);
   });
+
+  it('--version dice la versión de package.json', () => {
+    const proceso = custodio('--version');
+    expect(proceso.status).toBe(SALIDA.sinErrores);
+    expect(proceso.stdout).toBe('custodio 1.0.0\n');
+  });
 });

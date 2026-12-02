@@ -40,6 +40,6 @@ export function informeMarkdown(entrada: EntradaDelInforme): string {
 }
 
 /** Un texto que no rompe la tabla ni se lee como Markdown. */
-function celda(texto: string): string {
+export function celda(texto: string): string {
   return texto.replace(/\s+/g, ' ').replaceAll('|', '\\|').replaceAll('<', '&lt;');
 }

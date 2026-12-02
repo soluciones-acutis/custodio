@@ -1,7 +1,7 @@
 # Especificación del DSL de Custodio — v0.1
 
 - **Versión del lenguaje:** `0.1.0`
-- **Estado:** Propuesta (PR #16), con los ajustes de la revisión
+- **Estado:** Vigente en Custodio 1.0.0. Para aprender el lenguaje con ejemplos, el [manual](../manual-del-lenguaje.md).
 - **Diseño y justificación de cada decisión:** [docs/diseno/semana-02.md](../diseno/semana-02.md)
 
 | Documento | Para qué |
@@ -20,7 +20,7 @@ Esta especificación es **normativa**: dice cómo se escribe una historia y qué
 ## 1. Principios
 
 1. **Documentar antes que probar.** Una historia es primero documentación legible tal cual en GitHub; después es una prueba.
-2. **Las personas escriben markdown.** El `.historia.md` es la fuente. El analizador lo convierte en un **AST** (§12), y el compilador convierte el AST en un plan de ejecución (S4).
+2. **Las personas escriben markdown.** El `.historia.md` es la fuente. El analizador lo convierte en un **AST** (§12), y el compilador convierte el AST en un plan de ejecución (§12.1).
 3. **Independiente de la herramienta.** Ninguna palabra del lenguaje nombra a Playwright ni a otra herramienta (DSL-05).
 4. **Ubicar los elementos como una persona.** Por rol accesible, etiqueta o texto visible (DSL-06).
 5. **Determinista.** Se espera por condiciones, nunca por tiempo (RNF-04).
@@ -343,8 +343,6 @@ Los pasos de una frase pueden usar otras frases. Una frase que termina usándose
 
 ## 11. Semántica de ejecución
 
-Se especifica ahora y se implementa en la S5.
-
 ### 11.1 Esperas
 
 Toda acción espera automáticamente a que su objetivo exista y esté listo, hasta un plazo: **10 segundos por defecto**, que se cambia con `--plazo` al ejecutar. No existe una espera por tiempo fijo.
@@ -496,8 +494,8 @@ Que un objetivo coincida con varios elementos (§8.2) no es un código `CUS`: se
 | Pregunta | Cuándo se decide |
 |---|---|
 | ¿`mensaje` puede ser un localizador propio (rol *status* o *alert*), si la Suite marca así sus confirmaciones? | Al revisar la Suite. |
-| ¿Cuentas de prueba por trabajador, o un bloqueo por cuenta? Afecta el TOTP en paralelo. | S6, con la cola. |
-| Los escenarios con ejemplos (DSL-17). | Si sobra tiempo (PODRÍA). |
+| ¿Cuentas de prueba por trabajador, o un bloqueo por cuenta? Afecta el TOTP en paralelo. | Con la cola del servicio web (trabajo futuro). |
+| Los escenarios con ejemplos (DSL-17). | Trabajo futuro (PODRÍA). |
 
 ## 16. Cobertura de requisitos
 
@@ -515,8 +513,8 @@ Que un objetivo coincida con varios elementos (§8.2) no es un código `CUS`: se
 | DSL-10 Limpieza | §4, §9.3, §10.3, §11.3 |
 | DSL-11 Gramática y versión | [`gramatica.ebnf`](gramatica.ebnf), §14 |
 | DSL-12 Diagnósticos | §13 |
-| DSL-13 Formateador | §4 (notas). Las reglas de formato se definen en la S4. |
-| DSL-14 Plan neutral | §12 (el AST); el plan se define en la S4. |
+| DSL-13 Formateador | §4 (notas). Fuera de Custodio 1.0.0: trabajo futuro. |
+| DSL-14 Plan neutral | §12.1 |
 | DSL-15 Selección | §3 (`id`, `producto`, `criticidad`, `etiquetas`) |
 | DSL-16 Antecedentes | §4 |
 | DSL-17 Escenarios con ejemplos | §15 (pendiente) |

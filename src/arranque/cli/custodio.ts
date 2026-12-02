@@ -26,7 +26,15 @@ Comandos:
   compilar   Escribe en JSON el plan de ejecución de cada historia.
   ejecutar   Ejecuta las historias en un navegador y muestra el resultado.
 
-Con custodio <comando> --help, la ayuda de cada comando.`;
+Con custodio <comando> --help, la ayuda de cada comando, y con custodio --version, la versión.`;
+
+/** La versión de Custodio, la de package.json (diseño de «Versión 1.0.0», §5). */
+function version(): string {
+  const paquete = JSON.parse(
+    readFileSync(new URL('../../../package.json', import.meta.url), 'utf8'),
+  ) as { version: string };
+  return paquete.version;
+}
 
 const COMANDOS = { validar, compilar } as const;
 
@@ -79,6 +87,8 @@ if (comando === 'ejecutar') {
   process.exitCode = await ejecutar(argumentos, sistema, consola, servicios);
 } else if (comando === 'validar' || comando === 'compilar') {
   process.exitCode = COMANDOS[comando](argumentos, sistema, consola);
+} else if (comando === '--version' || comando === '-v') {
+  consola.escribir(`custodio ${version()}\n`);
 } else if (comando === 'ayuda' || comando === '--help' || comando === '-h') {
   consola.escribir(`${USO}\n`);
 } else {

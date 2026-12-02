@@ -147,3 +147,6 @@ dist
 vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
 .vite/
+
+# Los informes de npm run demo.
+ejemplos/demo/informes/

@@ -1,0 +1,113 @@
+{
+  "paginas": {
+    "https://demo.test/entrar.html": [
+      {
+        "rol": "heading",
+        "texto": "Entrar",
+        "nivel": 1
+      },
+      {
+        "rol": "form",
+        "hijos": [
+          {
+            "rol": "textbox",
+            "nombre": "Correo"
+          },
+          {
+            "rol": "textbox",
+            "nombre": "Contraseña",
+            "tipo": "clave"
+          },
+          {
+            "rol": "button",
+            "texto": "Entrar",
+            "alPresionar": {
+              "ir": "https://demo.test/verificar.html"
+            }
+          }
+        ]
+      }
+    ],
+    "https://demo.test/verificar.html": [
+      {
+        "rol": "heading",
+        "texto": "Verificación en dos pasos",
+        "nivel": 1
+      },
+      {
+        "rol": "paragraph",
+        "texto": "Escribe el código de seis dígitos de tu app de autenticación."
+      },
+      {
+        "rol": "form",
+        "hijos": [
+          {
+            "rol": "textbox",
+            "nombre": "Código de seis dígitos"
+          },
+          {
+            "rol": "button",
+            "texto": "Verificar",
+            "alPresionar": {
+              "ir": "https://demo.test/panel.html"
+            }
+          }
+        ]
+      }
+    ],
+    "https://demo.test/panel.html": [
+      {
+        "rol": "heading",
+        "texto": "Tus módulos",
+        "nivel": 1
+      },
+      {
+        "rol": "list",
+        "hijos": [
+          {
+            "rol": "listitem",
+            "hijos": [
+              {
+                "rol": "link",
+                "texto": "Agenda parroquial",
+                "alPresionar": {
+                  "ir": "https://demo.test/agenda.html"
+                }
+              }
+            ]
+          },
+          {
+            "rol": "listitem",
+            "hijos": [
+              {
+                "rol": "link",
+                "texto": "Secretaría",
+                "alPresionar": {
+                  "ir": "https://demo.test/panel.html"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "https://demo.test/agenda.html": [
+      {
+        "rol": "heading",
+        "texto": "Agenda parroquial",
+        "nivel": 1
+      },
+      {
+        "rol": "paragraph",
+        "texto": "Misa dominical, 11:00."
+      },
+      {
+        "rol": "link",
+        "texto": "Volver al panel",
+        "alPresionar": {
+          "ir": "https://demo.test/panel.html"
+        }
+      }
+    ]
+  }
+}
