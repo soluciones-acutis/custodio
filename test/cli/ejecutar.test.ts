@@ -68,12 +68,61 @@ async function correr(
       return { motor: new MotorSimulado(eleccion.sitio, reloj), cerrar: () => Promise.resolve() };
     },
     evidencias: () => evidencias,
+    disco: {
+      escribir: (ruta, texto) => escritos.set(ruta, texto),
+      // El almacén en memoria devuelve `memoria:<nombre>` como referencia.
+      leerBytes: (ruta) => evidencias.guardadas.get(ruta.replace(/^memoria:/, ''))?.bytes ?? null,
+    },
   };
+  const escritos = new Map<string, string>();
   const codigo = await ejecutar(argumentos, enMemoria(archivos), consola, servicios);
-  return { codigo, salida, errores, evidencias };
+  return { codigo, salida, errores, evidencias, escritos };
 }
 
 const SIMULADO = ['historias', '--motor', 'simulado', '--sitio', 'sitio.json'];
+
+describe('custodio ejecutar --informes', () => {
+  it('escribe los cuatro informes, también cuando un paso falla, sin el secreto', async () => {
+    const r = await correr(
+      [...SIMULADO, '--plazo', '1', '--informes', 'informes/'],
+      proyecto(
+        '- CUANDO navego a `https://${SITIO}/admin`\n' +
+          '- Y completo el campo "Contraseña" con "${CLAVE_secretaria}"\n' +
+          '- ENTONCES veo el texto "Bienvenida"',
+      ),
+    );
+    expect(r.codigo).toBe(SALIDA.conErrores);
+    expect([...r.escritos.keys()].sort()).toEqual([
+      'informes/informe.html',
+      'informes/junit.xml',
+      'informes/resultado.json',
+      'informes/resumen.md',
+    ]);
+    const html = r.escritos.get('informes/informe.html') ?? '';
+    expect(html).toContain('<strong>Como</strong> a, <strong>quiero</strong> b');
+    // Falla en la página de entrada, con la contraseña escrita: la captura del simulado
+    // es texto, va incrustada y el valor del campo sale redactado.
+    expect(html).toContain('textbox «Contraseña» = ••••');
+    expect(r.escritos.get('informes/junit.xml')).toContain('<failure type="fallida"');
+    for (const texto of r.escritos.values()) expect(texto).not.toContain('s3cr3t-clave');
+  });
+
+  it('sin --informes no escribe nada', async () => {
+    const r = await correr(SIMULADO, proyecto(`${ENTRAR}- ENTONCES veo el texto "Tus módulos"`));
+    expect(r.escritos.size).toBe(0);
+  });
+});
+
+describe('los valores en mayúsculas, como los guarda GitHub', () => {
+  it('si no está el nombre exacto, lo busca en mayúsculas, también un secreto', async () => {
+    const r = await correr(SIMULADO, proyecto(`${ENTRAR}- ENTONCES veo el texto "Tus módulos"`), {
+      SITIO: 'suite.test',
+      CLAVE_SECRETARIA: 's3cr3t-clave',
+    });
+    expect(r.codigo).toBe(SALIDA.sinErrores);
+    expect(r.salida).not.toContain('s3cr3t-clave');
+  });
+});
 
 describe('custodio ejecutar', () => {
   it('ejecuta, muestra cada paso con su línea y sale con 0 si todo aprobó', async () => {

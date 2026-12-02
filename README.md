@@ -102,6 +102,26 @@ cuánto espera cada paso (10 segundos por defecto), con `--con-ventana` se ve el
 con `--json` sale el resultado completo. `--motor simulado --sitio <archivo.json>` ejecuta
 contra páginas en memoria, sin navegador.
 
+Con `--informes <carpeta>` deja ahí cuatro informes: `resultado.json`, `junit.xml`,
+`informe.html` (un solo archivo, con la narrativa de cada historia y las capturas de los
+fallos) y `resumen.md`.
+
+### En GitHub Actions
+
+`.github/workflows/custodio.yml` es un workflow reutilizable: cualquier repositorio con historias
+lo llama así, y sus variables y secretos pasan como valores del ambiente.
+
+```yaml
+jobs:
+  historias:
+    uses: soluciones-acutis/custodio/.github/workflows/custodio.yml@main
+    secrets: inherit
+```
+
+Publica los informes y las capturas como artefacto y el resumen en la página de la ejecución.
+En este repositorio, `regresion.yml` lo corre de lunes a viernes y a mano, en cuanto se
+configura la variable `DOMINIO_PRUEBAS` con los secretos del ambiente de pruebas.
+
 ## Licencia
 
 [Apache License 2.0](LICENSE) © 2026 Soluciones Tecnológicas Acutis SpA.

@@ -211,7 +211,7 @@ Se escriben `${NOMBRE}`. Hay tres orígenes (DSL-08):
 
 | Origen | Convención | Ejemplo | Se resuelve |
 |---|---|---|---|
-| **Ambiente** | `MAYÚSCULAS`, declarada en el ambiente | `${PARROQUIA}`, `${DOMINIO_PRUEBAS}`, `${USUARIO_secretaria}` | Al ejecutar, desde la variable de entorno del proceso con el mismo nombre. |
+| **Ambiente** | `MAYÚSCULAS`, declarada en el ambiente | `${PARROQUIA}`, `${DOMINIO_PRUEBAS}`, `${USUARIO_secretaria}` | Al ejecutar, desde la variable de entorno del proceso con el mismo nombre o, si no está, con el mismo nombre en mayúsculas, como guarda GitHub sus secretos (`CLAVE_SECRETARIA`). |
 | **Secreto** | declarado como secreto en el ambiente | `${CLAVE_secretaria}`, `${TOTP_secretaria}` | Solo al ejecutar, desde la bóveda (§9.2). |
 | **Captura** | `camelCase` | `${linkInvitacion}` | Al ejecutar, con lo que guardó un `capturar` anterior. |
 | **Prefijo** | `${PREFIJO}` | `${PREFIJO}` | Lo genera el ejecutor (§9.3). No se declara. |

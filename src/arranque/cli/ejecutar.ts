@@ -29,6 +29,15 @@ import {
   type SistemaDeArchivos,
 } from './proyecto.ts';
 import { fuenteDeValores } from './valores.ts';
+import {
+  informeHtml,
+  informeJson,
+  informeJunit,
+  informeMarkdown,
+  type Captura,
+  type EntradaDelInforme,
+} from '../../informes/index.ts';
+import type { ResultadoDeEjecucion } from '../../ejecuciones/index.ts';
 
 export const USO_DE_EJECUTAR = `Uso: custodio ejecutar [rutas...] [selección] [--plazo <segundos>] [--evidencias <carpeta>]
                         [--motor playwright|simulado] [--sitio <archivo.json>] [--con-ventana] [--json]
@@ -47,6 +56,7 @@ Selección: igual que en custodio compilar (--id, --etiqueta, --producto, --crit
   --sitio <archivo.json>     Las páginas del motor simulado, en su formato neutral.
   --con-ventana              Muestra el navegador mientras ejecuta.
   --json                     El resultado completo en JSON, sin el avance.
+  --informes <carpeta>       Escribe ahí resultado.json, junit.xml, informe.html y resumen.md.
 
 Sale con 0 si todo aprobó, 1 si algún escenario falló o una historia crítica quedó
 incompleta, 2 si el uso es inválido o faltan valores, y 3 si falla algo interno.`;
@@ -68,6 +78,11 @@ export interface ServiciosDeEjecucion {
   readonly codigos: GeneradorDeCodigos;
   motor(eleccion: EleccionDeMotor): MotorAbierto;
   evidencias(carpeta: string): AlmacenDeEvidencias;
+  /** Para los informes: escribir un texto y leer una captura (`null` si no existe). */
+  readonly disco: {
+    escribir(ruta: string, texto: string): void;
+    leerBytes(ruta: string): Uint8Array | null;
+  };
 }
 
 const OPCIONES = {
@@ -79,6 +94,7 @@ const OPCIONES = {
   sitio: { type: 'string' },
   'con-ventana': { type: 'boolean', default: false },
   json: { type: 'boolean', default: false },
+  informes: { type: 'string' },
 } as const;
 
 const SILENCIO: ObservadorDeAvance = {
@@ -130,6 +146,18 @@ export function ejecutar(
       });
       try {
         const resultado = await caso.ejecutar(preparados.planes, { plazo });
+        if (values.informes !== undefined) {
+          escribirInformes(
+            values.informes,
+            {
+              resultado,
+              narrativas: preparados.narrativas,
+              capturas: leerCapturas(resultado, servicios.disco),
+              fecha: new Date(servicios.reloj.ahora()).toISOString(),
+            },
+            servicios.disco,
+          );
+        }
         consola.escribir(
           values.json ? `${JSON.stringify(resultado, null, 2)}\n` : resumen(resultado),
         );
@@ -179,4 +207,36 @@ function elegirMotor(
     throw new UsoInvalido(`El sitio «${sitio}» no tiene \`paginas\`.`);
   }
   return { tipo: 'simulado', sitio: leido as SitioSimulado };
+}
+
+/** Los cuatro informes, en la carpeta indicada (diseño de «Informes y CI», §2). */
+function escribirInformes(
+  carpeta: string,
+  entrada: EntradaDelInforme,
+  disco: ServiciosDeEjecucion['disco'],
+): void {
+  const ruta = (nombre: string): string => `${carpeta.replace(/[\\/]+$/, '')}/${nombre}`;
+  disco.escribir(ruta('resultado.json'), informeJson(entrada));
+  disco.escribir(ruta('junit.xml'), informeJunit(entrada));
+  disco.escribir(ruta('informe.html'), informeHtml(entrada));
+  disco.escribir(ruta('resumen.md'), informeMarkdown(entrada));
+}
+
+/** Las capturas de los pasos que fallaron, leídas del disco para incrustarlas en el HTML. */
+function leerCapturas(
+  resultado: ResultadoDeEjecucion,
+  disco: ServiciosDeEjecucion['disco'],
+): Map<string, Captura> {
+  const capturas = new Map<string, Captura>();
+  const pasos = resultado.historias.flatMap((h) =>
+    h.escenarios.flatMap((e) => [...e.pasos, ...e.pasosDeLimpieza]),
+  );
+  for (const { evidencia } of pasos) {
+    if (evidencia === null || capturas.has(evidencia)) continue;
+    const bytes = disco.leerBytes(evidencia);
+    if (!bytes) continue;
+    const tipo = evidencia.endsWith('.png') ? 'imagen' : 'texto';
+    capturas.set(evidencia, { tipo, base64: Buffer.from(bytes).toString('base64') });
+  }
+  return capturas;
 }
