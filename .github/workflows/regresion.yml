@@ -1,5 +1,6 @@
 # Regresión de la Suite: ejecuta las historias de este repositorio contra el ambiente de pruebas,
-# de lunes a viernes y a mano (diseño de «Informes y CI», §3).
+# de lunes a viernes y a mano (diseño de «Informes y CI», §3). A mano se puede repetir,
+# para medir la estabilidad (diseño de «Versión 1.0.0», §2).
 #
 # Corre solo si el repositorio tiene la variable DOMINIO_PRUEBAS: así no falla todos los días
 # mientras no estén configurados el ambiente y sus secretos.
@@ -10,6 +11,12 @@ on:
     # 10:00 UTC: las 7:00 en Chile en horario de verano y las 6:00 en invierno.
     - cron: '0 10 * * 1-5'
   workflow_dispatch:
+    inputs:
+      repeticiones:
+        # Para medir la estabilidad (RNF-04): 20 da «20 de 20 corridas» en el resumen.
+        description: Cuántas veces seguidas se ejecutan las historias.
+        type: number
+        default: 1
 
 permissions:
   contents: read
@@ -20,4 +27,6 @@ jobs:
     uses: ./.github/workflows/custodio.yml
     with:
       version-de-custodio: ${{ github.sha }}
+      # La corrida programada no tiene entradas: una sola corrida.
+      argumentos: --repeticiones ${{ inputs.repeticiones || 1 }}
     secrets: inherit

@@ -1,4 +1,4 @@
-# Semana NN — <tema>
+# <Funcionalidad>
 
 ### Qué entrega este PR
 
@@ -10,7 +10,7 @@ Resumen en 3 a 5 líneas, en lenguaje simple.
 
 ### Descripción general
 
-Enlace a `docs/diseno/semana-NN.md` y a los ADR nuevos o modificados.
+Enlace a `docs/diseno/<funcionalidad>.md` y a los ADR nuevos o modificados.
 
 ### Cómo probarlo
 

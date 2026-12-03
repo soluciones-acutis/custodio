@@ -12,6 +12,14 @@ export { informeHtml } from './html.ts';
 export { informeJunit } from './junit.ts';
 export { informeMarkdown } from './markdown.ts';
 export {
+  corridaAprobada,
+  esIntermitente,
+  estabilidad,
+  estabilidadMarkdown,
+  type Estabilidad,
+  type EstabilidadDeEscenario,
+} from './estabilidad.ts';
+export {
   VERSION_INFORME,
   type Captura,
   type EntradaDelInforme,

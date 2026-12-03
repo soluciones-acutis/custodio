@@ -33,7 +33,8 @@ jobs:
   ejecutar:
     name: Historias
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    # Alcanza para 20 corridas de la Suite (--repeticiones); una sola termina mucho antes.
+    timeout-minutes: 120
     steps:
       - name: Las historias
         uses: actions/checkout@v5

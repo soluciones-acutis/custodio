@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <title>Verificación · Parroquia de demostración</title>
+    <style>
+      body {
+        font:
+          16px/1.5 system-ui,
+          sans-serif;
+        max-width: 420px;
+        margin: 48px auto;
+        padding: 0 16px;
+      }
+      label {
+        display: block;
+        margin: 12px 0;
+      }
+      input {
+        display: block;
+        width: 100%;
+        padding: 8px;
+        margin-top: 4px;
+      }
+      button {
+        padding: 8px 16px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Verificación en dos pasos</h1>
+    <p>Escribe el código de seis dígitos de tu app de autenticación.</p>
+    <form action="panel.html">
+      <label
+        >Código de seis dígitos <input inputmode="numeric" autocomplete="one-time-code"
+      /></label>
+      <button>Verificar</button>
+    </form>
+  </body>
+</html>

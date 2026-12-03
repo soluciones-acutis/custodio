@@ -10,6 +10,7 @@ import type {
   ResultadoDeEjecucion,
   ResultadoDePaso,
 } from '../../ejecuciones/index.ts';
+import { corridaAprobada, esIntermitente, type Estabilidad } from '../../informes/index.ts';
 import type { Consola } from './proyecto.ts';
 
 const MARCAS = { aprobado: '✓', fallido: '✗', omitido: '–' } as const;
@@ -84,9 +85,28 @@ export function resumen(resultado: ResultadoDeEjecucion): string {
  * escenario incompleto (§11.5). La limpieza no cambia el código (DSL-10).
  */
 export function aprobo(resultado: ResultadoDeEjecucion): boolean {
-  return resultado.historias.every((h) =>
-    h.escenarios.every(
-      (e) => e.estado === 'aprobada' || (e.estado === 'incompleto' && h.criticidad !== 'alta'),
-    ),
-  );
+  return corridaAprobada(resultado);
+}
+
+/** Una línea por corrida, cuando se repite la ejecución (`--repeticiones`). */
+export function lineaDeCorrida(
+  numero: number,
+  total: number,
+  resultado: ResultadoDeEjecucion,
+  milisegundos: number,
+): string {
+  const escenarios = resultado.historias.flatMap((h) => h.escenarios);
+  const contar = (estado: string): number => escenarios.filter((e) => e.estado === estado).length;
+  const segundos = (milisegundos / 1000).toFixed(1);
+  return `Corrida ${String(numero)} de ${String(total)}: ${String(contar('aprobada'))} aprobados, ${String(contar('fallida'))} fallidos, ${String(contar('incompleto'))} incompletos (${segundos} s)${aprobo(resultado) ? '' : ' ✗'}\n`;
+}
+
+/** La tabla de estabilidad en la consola (RNF-04). */
+export function estabilidadEnConsola(datos: Estabilidad): string {
+  let texto = `\nEstabilidad: ${String(datos.aprobadas)} de ${String(datos.corridas)} corridas aprobadas.\n`;
+  for (const e of datos.escenarios) {
+    const marca = esIntermitente(e) ? '  ⚠ intermitente' : '';
+    texto += `  ${e.historia} · ${e.escenario}: aprobó ${String(e.aprobadas)}, falló ${String(e.fallidas)}, incompleto ${String(e.incompletas)}${marca}\n`;
+  }
+  return texto;
 }

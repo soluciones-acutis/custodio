@@ -9,6 +9,8 @@ import {
   informeJson,
   informeJunit,
   informeMarkdown,
+  estabilidad,
+  estabilidadMarkdown,
   VERSION_INFORME,
   type EntradaDelInforme,
 } from '../../src/informes/index.ts';
@@ -216,5 +218,61 @@ describe('el resumen del informe HTML', () => {
     expect(html).toContain('<span class="marca aprobada">1 aprobado</span>');
     expect(html).toContain('<span class="marca fallida">1 fallido</span>');
     expect(html).toContain('<span class="marca incompleto">2 incompletos</span>');
+  });
+});
+
+describe('la estabilidad de varias corridas (RNF-04)', () => {
+  const corrida = (estado: ResultadoDeEscenario['estado']) => ({
+    id: 'x',
+    historias: [
+      {
+        id: 'HU-X-001',
+        titulo: 'Entrar',
+        archivo: 'a',
+        criticidad: 'media' as const,
+        escenarios: [escenario('entra', 'aprobada'), escenario('a veces', estado)],
+      },
+    ],
+  });
+
+  it('cuenta cada escenario y las corridas que aprobaron', () => {
+    const datos = estabilidad([corrida('aprobada'), corrida('fallida'), corrida('incompleto')]);
+    expect(datos.corridas).toBe(3);
+    // El incompleto no es falla en una historia de criticidad media (§11.5).
+    expect(datos.aprobadas).toBe(2);
+    expect(datos.escenarios).toEqual([
+      {
+        historia: 'HU-X-001',
+        titulo: 'Entrar',
+        escenario: 'entra',
+        aprobadas: 3,
+        fallidas: 0,
+        incompletas: 0,
+      },
+      {
+        historia: 'HU-X-001',
+        titulo: 'Entrar',
+        escenario: 'a veces',
+        aprobadas: 1,
+        fallidas: 1,
+        incompletas: 1,
+      },
+    ]);
+  });
+
+  it('marca los intermitentes: aprobaron en unas corridas y fallaron en otras', () => {
+    const md = estabilidadMarkdown(estabilidad([corrida('aprobada'), corrida('fallida')]));
+    expect(md).toContain('### Estabilidad: 1 de 2 corridas aprobadas');
+    expect(md).toContain('⚠️ 1 escenario intermitente');
+    expect(md).toContain('| ⚠️ | HU-X-001 · Entrar | a veces | 1 | 1 | 0 |');
+    expect(md).toContain('|  | HU-X-001 · Entrar | entra | 2 | 0 | 0 |');
+  });
+
+  it('veinte de veinte, sin intermitentes', () => {
+    const md = estabilidadMarkdown(
+      estabilidad(Array.from({ length: 20 }, () => corrida('aprobada'))),
+    );
+    expect(md).toContain('### Estabilidad: 20 de 20 corridas aprobadas');
+    expect(md).toContain('Ningún escenario intermitente.');
   });
 });

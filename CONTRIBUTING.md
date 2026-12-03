@@ -19,12 +19,16 @@ npm ci
 ## Flujo de trabajo
 
 1. **Un issue por requisito.** Cada requisito del documento técnico (`DSL-xx`,
-   `SRV-xx`, `RNF-xx`) es un issue con su semana. Las ideas que no son de la
-   semana actual van a un issue con la plantilla *Idea para el futuro* (etiqueta
-   `futuro`), no al PR en curso.
-2. **Una rama por semana**, con el formato `semanaNN/tema`, por ejemplo
-   `semana03/analizador`. Si el trabajo es grande, son preferibles varios PR
-   pequeños en la semana a uno enorme.
+   `SRV-xx`, `RNF-xx`) es un issue. Las ideas que no son del trabajo en curso van a
+   un issue con la plantilla *Idea para el futuro* (etiqueta `futuro`), no al PR en
+   curso. Lo que quedó fuera del alcance de la práctica tiene la etiqueta
+   `trabajo-futuro`.
+2. **Una rama por funcionalidad**, con el formato `feat/<funcionalidad>`, por ejemplo
+   `feat/informes-y-ci`. La rama empieza con una **nota de diseño** en
+   `docs/diseno/<funcionalidad>.md`: qué se decide y qué se descarta, sin preguntas abiertas.
+   Después va el código. Si el trabajo es grande, son preferibles varios PR pequeños a uno
+   enorme. Una rama puede apilarse sobre otra cuyo PR sigue en revisión: su PR apunta a esa
+   rama, y cuando la anterior se fusiona, se mueve sobre `main`.
 3. **Commits convencionales en español**:
 
    ```
@@ -44,7 +48,7 @@ npm ci
 
 ## Revisiones automáticas (CI)
 
-Cada PR corre cuatro revisiones en GitHub Actions
+Cada PR corre cinco revisiones en GitHub Actions
 ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)). Antes de subir
 cambios, córrelas en local:
 
@@ -58,6 +62,7 @@ npm run verificar
 | `npm run lint`         | ESLint con reglas que usan tipos, y formato con Prettier.                 |
 | `npm test`             | Pruebas con Vitest.                                                       |
 | `npm run arquitectura` | Reglas de dependencia de la arquitectura con `dependency-cruiser`.        |
+| `npm run validar`      | Las historias de `historias/` cumplen la especificación del DSL.          |
 
 `npm run formatear` corrige automáticamente lo que ESLint y Prettier pueden arreglar.
 

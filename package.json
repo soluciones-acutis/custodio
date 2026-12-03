@@ -1,6 +1,6 @@
 {
   "name": "custodio",
-  "version": "0.0.0",
+  "version": "1.0.0",
   "private": true,
   "description": "Servicio web de pruebas end-to-end con lenguaje propio para historias de usuario.",
   "license": "Apache-2.0",
@@ -20,6 +20,7 @@
     "validar": "node src/arranque/cli/custodio.ts validar",
     "ejecutar": "node src/arranque/cli/custodio.ts ejecutar",
     "instalar-navegador": "node src/arranque/instalar-navegador.ts",
+    "demo": "node src/arranque/demo.ts",
     "verificar": "npm run typecheck && npm run lint && npm test && npm run arquitectura && npm run validar -- historias/"
   },
   "devDependencies": {
